@@ -4,6 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>jacobrodri — AI Prompts & Workflows</title>
+<link rel="icon" type="image/png" sizes="64x64" href="/media/favicon.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/media/apple-touch-icon.png">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="d4f8801f-41dd-4624-891f-c3aaf46b5eac"></script>
 <meta name="description" content="Paste a link to my post. Get the prompt and workflow behind the video." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -357,7 +361,7 @@ const CONFIG = {
   name: "Jacob Rodri",            // nombre que sale en la tarjeta
   brand: "jacob",                 // parte del logo en negro
   brandDim: "rodri",              // parte del logo en gris
-  avatar: "",                     // URL de tu foto (vacío = usa unavatar.io con tu @)
+  avatar: "media/avatar.jpg",     // tu foto de perfil (vacío = usa unavatar.io con tu @)
   // Vídeos/fotos del abanico de arriba (5 máx). Vacío = tarjetas de color.
   // Portada: 1 vídeo en el centro + (opcional) 2 imágenes detrás a los lados.
   // Cuando tengas 5 vídeos, pon heroMedia: [ {...}, {...}, {...}, {...}, {...} ] y se usa el abanico de 5.
@@ -540,17 +544,22 @@ function findResource(url) {
   return r ? { resource: r } : { error: "There’s no workflow for that post yet." };
 }
 
+/* ---- analytics (Umami) ---- */
+const track = (name, data) => { try { window.umami && umami.track(name, data); } catch (e) {} };
+
 /* ---- paste form ---- */
 let pending = null;
 $("#pasteForm").addEventListener("submit", e => {
   e.preventDefault();
   const res = findResource($("#link").value);
   if (res.error) {
+    track("paste_invalid");
     $("#msg").textContent = res.error;
     $("#pasteForm").classList.remove("err"); void $("#pasteForm").offsetWidth; $("#pasteForm").classList.add("err");
     return;
   }
   $("#msg").textContent = "";
+  track("paste_valid", { resource: res.resource.slug });
   requestResource(res.resource);
 });
 $("#link").addEventListener("input", () => { $("#msg").textContent = ""; $("#pasteForm").classList.remove("err"); });
@@ -592,6 +601,7 @@ function updateCountdown() {
   $("#count").textContent = Math.ceil(left) + "s";
 }
 function openGate() {
+  track("gate_open");
   resetCountdown(); setConfirm(false); $("#hint").textContent = "";
   $("#overlay").classList.add("open");
   document.body.style.overflow = "hidden";
@@ -607,6 +617,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeGate();
 // Al pulsar "Follow me on X" empieza la cuenta atrás; al llegar a 0 se desbloquea "Already followed"
 $("#followBtn").addEventListener("click", () => {
   if (followAt) return;              // ya está contando o desbloqueado
+  track("follow_click");
   followAt = Date.now();
   $("#confirmBtn").classList.add("counting");
   updateCountdown();
@@ -620,6 +631,7 @@ $("#confirmBtn").addEventListener("click", () => {
     return;
   }
   localStorage.setItem(FOLLOW_KEY, "1");
+  track("unlock");
   closeGate();
   if (pending) showResource(pending);
 });
@@ -640,6 +652,7 @@ const copyBtn = (btn, text, label) => {
 };
 function showResource(r) {
   current = r;
+  track("guide_view", { resource: r.slug });
   $("#rTitle").innerHTML = esc(r.title) + (r.titleLight ? ` <em>${esc(r.titleLight)}</em>` : "");
   $("#rDesc").textContent = r.description;
   $("#rMeta").innerHTML = `<b>${esc(r.tools)}</b> · ${esc(r.specs)}`;
@@ -660,7 +673,7 @@ function showResource(r) {
     </section>`).join("");
   $$("#rSteps .pcard").forEach(card => {
     const st = r.steps[card.dataset.i];
-    card.querySelector(".copy").onclick = e => copyBtn(e.currentTarget, st.prompt.body, "Copy prompt");
+    card.querySelector(".copy").onclick = e => { track("copy_prompt", { step: Number(card.dataset.i) + 1 }); copyBtn(e.currentTarget, st.prompt.body, "Copy prompt"); };
     const body = card.querySelector(".pbody"), more = card.querySelector(".more");
     more.onclick = () => { card.classList.toggle("open"); more.textContent = card.classList.contains("open") ? "Show less" : "Show full prompt"; };
     requestAnimationFrame(() => { if (body.scrollHeight <= body.clientHeight + 4) card.classList.add("short"); });
@@ -669,7 +682,7 @@ function showResource(r) {
   history.replaceState(null, "", "?r=" + r.slug);
   window.scrollTo(0, 0);
 }
-$("#copyReq").onclick = e => current && copyBtn(e.currentTarget, current.claudeRequest, "Copy request");
+$("#copyReq").onclick = e => { if (!current) return; track("copy_request"); copyBtn(e.currentTarget, current.claudeRequest, "Copy request"); };
 $("#backBtn").onclick = () => {
   document.body.classList.remove("show-resource");
   history.replaceState(null, "", location.pathname);
@@ -711,9 +724,10 @@ function skillMd(r) {
     promptsMd(r).split("\n").slice(2).join("\n"),
   ].join("\n");
 }
-$("#dlMd").onclick = () => current && download(current.slug + "-prompts.md", promptsMd(current));
+$("#dlMd").onclick = () => { if (!current) return; track("download_md"); download(current.slug + "-prompts.md", promptsMd(current)); };
 $("#dlSkill").onclick = () => {
   if (!current) return;
+  track("download_skill");
   if (current.skillUrl) { const a = document.createElement("a"); a.href = current.skillUrl; a.download = ""; a.click(); return; }
   download("SKILL.md", skillMd(current));
 };
