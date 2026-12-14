@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>jacobrodri — AI Prompts & Workflows</title>
+<meta name="description" content="Paste a link to my post. Get the prompt and workflow behind the video." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F8F8F6;
+    --ink:#161616;
+    --muted:#75756F;
+    --faint:#99998F;
+    --line:#E4E4DF;
+    --card:#FFFFFF;
+    --blue:#1F5EFF;       /* tu azul: cámbialo aquí */
+    --blue-dark:#1546CC;
+    --dark:#161616;
+    --sans:"Plus Jakarta Sans", Arial, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  em{font-style:normal;font-weight:300}
+  .ico{width:1em;height:1em;display:block;flex:none}
+
+  /* NAV */
+  .nav{max-width:1080px;margin:0 auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:-.02em}
+  .brand .brand-mark{width:30px;height:30px;border-radius:50%;background-color:var(--ink);color:#fff;font-size:13px;font-weight:700}
+  .brand .dim,footer .dim{color:#6F6F68;font-weight:500}
+  .brand:hover .dim{color:var(--blue)}
+  .nav a.findme{font-size:12px;color:var(--muted)}
+  .nav a.findme:hover{color:var(--ink)}
+
+  /* HERO MEDIA */
+  .fan{display:flex;justify-content:center;align-items:center;gap:10px;margin:14px auto 0;padding:0 16px}
+  .fan .m{border-radius:14px;overflow:hidden;background:#ddd;box-shadow:0 10px 30px -12px rgba(0,0,0,.35);flex:none;position:relative}
+  .fan .m video,.fan .m img{width:100%;height:100%;object-fit:cover;display:block}
+  .fan .m.ph{display:grid;place-items:center;color:rgba(255,255,255,.75);font-size:11px;font-weight:500}
+  .fan .s1{width:100px;height:180px}
+  .fan .s2{width:118px;height:210px}
+  .fan .s3{width:136px;height:244px}
+  /* trio: selfie · video · sheet */
+  .trio{position:relative;height:330px;max-width:520px;margin:10px auto 0;display:flex;justify-content:center;align-items:center}
+  .trio .card{position:absolute;border-radius:16px;overflow:hidden;background:#ddd;box-shadow:0 22px 44px -20px rgba(0,0,0,.45);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  .trio .card img,.trio .card video{width:100%;height:100%;object-fit:cover;display:block}
+  .trio .main{width:168px;height:298px;z-index:2;border:3px solid #fff}
+  .trio .side{width:138px;height:184px;z-index:1;top:62px;border:3px solid #fff}
+  .trio .l{left:calc(50% - 205px);transform:rotate(-8deg)}
+  .trio .r{right:calc(50% - 205px);transform:rotate(8deg)}
+  .trio:hover .l{transform:rotate(-11deg) translateX(-10px)}
+  .trio:hover .r{transform:rotate(11deg) translateX(10px)}
+  .trio .chip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;background:rgba(22,22,22,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:10px;font-weight:600;padding:5px 9px;border-radius:999px;display:flex;align-items:center;gap:6px}
+  .trio .chip i{font-style:normal;color:#9db8ff}
+  .trio .main .chip{background:var(--blue)}
+  .trio .main .chip i{color:#cfdcff}
+  .trio.one .main{width:180px;height:320px}
+  .trio .chip .ls{display:none}
+
+  /* HERO */
+  .hero{text-align:center;padding:44px 20px 0}
+  h1{font-size:clamp(44px,7vw,84px);font-weight:800;letter-spacing:-.045em;line-height:1.02}
+  .sub{margin-top:28px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+
+  .paste{max-width:512px;margin:24px auto 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;transition:border-color .2s, box-shadow .2s}
+  .paste:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(31,94,255,.12)}
+  .paste.err{border-color:#e5484d;animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .paste .x{color:var(--muted);font-size:15px;flex:none;display:grid;place-items:center}
+  .paste input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:13px;color:var(--ink)}
+  .paste input::placeholder{color:var(--faint)}
+  .btn-blue{background:var(--blue);color:#fff;font-weight:600;font-size:14px;border-radius:9px;padding:13px 20px;white-space:nowrap;transition:background .15s, transform .1s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn-blue:hover{background:var(--blue-dark)}
+  .btn-blue:active{transform:scale(.98)}
+  .msg{min-height:20px;margin-top:10px;font-size:12px;color:#e5484d;text-align:center}
+
+  /* HOW IT WORKS */
+  .how{text-align:center;padding:20px 20px 40px}
+  .how h2{font-size:clamp(30px,3.6vw,38px);font-weight:800;letter-spacing:-.045em}
+  .steps{max-width:366px;margin:18px auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 16px;box-shadow:0 20px 40px -28px rgba(0,0,0,.25)}
+  .dots{display:flex;justify-content:center;gap:5px;margin-bottom:12px}
+  .dots i{width:26px;height:3px;border-radius:3px;background:var(--line);transition:background .3s}
+  .dots i.on{background:var(--blue)}
+  .steps h3{font-size:17px;font-weight:700;letter-spacing:-.02em}
+  .steps p{font-size:11px;color:var(--muted);margin-top:4px}
+  .stage{margin-top:16px;background:var(--dark);border-radius:12px;height:216px;position:relative;overflow:hidden;color:#fff;text-align:left}
+  .scene{position:absolute;inset:0;padding:28px 34px;opacity:0;transition:opacity .45s}
+  .scene.on{opacity:1}
+  .tw-head{display:flex;gap:9px;align-items:center}
+  .av{width:28px;height:28px;border-radius:50%;background:#333 center/cover;flex:none;display:grid;place-items:center;font-size:11px;font-weight:700}
+  .tw-name{font-size:12px;font-weight:700}
+  .tw-handle{font-size:10px;color:#8b8b85}
+  .tw-text{font-size:12px;margin:14px 0 12px}
+  .tw-actions{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #2c2c2c;padding-top:8px;color:#71716b;font-size:15px}
+  .tw-actions span{width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
+  .tw-actions .share{color:#fff;background:rgba(31,94,255,.18);box-shadow:0 0 0 1.5px var(--blue);animation:pulse 1.8s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 1.5px var(--blue),0 0 0 6px rgba(31,94,255,.18)}}
+  .toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#fff;color:#111;font-size:11px;font-weight:600;padding:7px 12px;border-radius:999px}
+  .mini-paste{margin-top:52px;background:#fff;border-radius:10px;display:flex;align-items:center;padding:5px 5px 5px 12px;gap:8px;color:#111}
+  .mini-paste span{flex:1;font-size:10px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini-paste b{background:var(--blue);color:#fff;font-size:10px;padding:8px 10px;border-radius:7px}
+  .mini-gate{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:6px}
+  .mini-gate .t{font-size:18px;font-weight:700;letter-spacing:-.03em}
+  .mini-gate .b1{width:100%;background:var(--blue);text-align:center;font-size:11px;font-weight:600;padding:10px;border-radius:8px}
+  .mini-gate .b2{width:100%;border:1px solid #333;font-size:11px;color:#aaa;padding:10px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px}
+
+  footer{display:flex;justify-content:center;align-items:center;gap:8px;font-size:11px;color:var(--faint);padding:10px 0 40px}
+  footer .av{width:22px;height:22px;font-size:9px;background-color:var(--ink);color:#fff}
+  footer b{color:var(--ink);font-weight:500}
+
+  /* GATE MODAL */
+  .overlay{position:fixed;inset:0;background:rgba(40,40,38,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .overlay.open{display:flex;animation:fade .2s}
+  @keyframes fade{from{opacity:0}}
+  .gate{width:100%;max-width:436px;background:#161616;color:#fff;border-radius:18px;padding:44px 28px 28px;position:relative;text-align:center;box-shadow:0 40px 80px -20px rgba(0,0,0,.6);animation:rise .25s ease-out}
+  @keyframes rise{from{transform:translateY(12px);opacity:0}}
+  .close{position:absolute;top:20px;right:20px;width:32px;height:32px;border-radius:50%;border:1px solid #3a3a38;color:#99998F;font-size:14px;display:grid;place-items:center}
+  .close:hover{color:#fff;border-color:#666}
+  .gate .pfp{width:66px;height:66px;margin:0 auto;position:relative}
+  .gate .pfp .av{width:66px;height:66px;font-size:22px;border:2px solid #2a2a2a;background-color:#2a2a2a}
+  .gate .pfp .xb{position:absolute;right:-6px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:#fff;color:#111;font-size:11px;display:grid;place-items:center;border:2px solid #161616}
+  .gate h2{font-weight:700;font-size:32px;line-height:1.1;letter-spacing:-.045em;margin-top:22px}
+  .gate h2 em{color:#c9c9c2}
+  .gate .gsub{font-size:11.5px;line-height:1.6;color:#99998F;margin-top:16px}
+  .gate .gsub b{color:#fff;font-weight:600}
+  .rows{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+  .row{display:flex;align-items:center;gap:14px}
+  .row .n{font-size:9px;color:#66665f;width:12px}
+  .row .btn-blue,.row .sec{flex:1;padding:16px;font-size:12px;border-radius:9px}
+  .sec .ico{font-size:13px}
+  .sec{border:1px solid #3a3a38;color:#85857C;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+  .sec[aria-disabled="true"]{cursor:not-allowed;opacity:.85}
+  .sec.ready{border-color:#fff;color:#fff;background:rgba(255,255,255,.04)}
+  .sec.ready:hover{background:rgba(255,255,255,.1)}
+  .sec{position:relative;overflow:hidden}
+  .sec > *:not(.fill){position:relative}
+  .sec .fill{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.07));border-right:1px solid #3a3a38;opacity:0;transition:width .1s linear, opacity .3s}
+  .sec.counting .fill{opacity:1}
+  .sec .count{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:11px;color:#99998F;font-variant-numeric:tabular-nums}
+  .hint{font-size:10.5px;color:#66665f;margin-top:14px;min-height:14px}
+
+  /* RESOURCE VIEW */
+  .resource{display:none;padding:0 0 40px}
+  body.show-resource .landing{display:none}
+  body.show-resource .resource{display:block}
+  .r-wrap{max-width:1080px;margin:0 auto;padding:18px 24px 0;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:72px;align-items:start}
+  .r-main{max-width:600px}
+  .r-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(31,94,255,.08);padding:6px 11px;border-radius:999px}
+  .r-tag .ico{font-size:12px}
+  .r-title{font-size:clamp(44px,6vw,76px);font-weight:800;letter-spacing:-.05em;line-height:.98;margin-top:18px}
+  .r-title em{display:block}
+  .r-desc{font-size:15px;line-height:1.6;color:var(--muted);margin-top:20px;max-width:500px}
+  .r-meta{font-size:11.5px;color:var(--faint);margin-top:12px}
+  .r-meta b{font-weight:500;color:#5c5c56}
+  .r-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .btn-line{border:1px solid var(--line);background:#fff;border-radius:9px;padding:12px 18px;font-size:13px;font-weight:600;transition:border-color .15s}
+  .btn-line:hover{border-color:var(--ink)}
+
+  .skillbox{margin-top:34px;background:var(--dark);color:#fff;border-radius:18px;padding:26px 26px 22px}
+  .skillbox h2{font-size:28px;font-weight:700;letter-spacing:-.04em}
+  .skillbox h2 em{color:#c9c9c2}
+  .skillbox ol{list-style:none;counter-reset:k;margin-top:16px;display:flex;flex-direction:column;gap:10px}
+  .skillbox li{counter-increment:k;font-size:12.5px;line-height:1.55;color:#bdbdb6;padding-left:30px;position:relative}
+  .skillbox li::before{content:counter(k);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:rgba(31,94,255,.2);color:#8fb0ff;font-size:10.5px;font-weight:700;display:grid;place-items:center}
+  .skillbox li b{color:#fff;font-weight:600}
+  .req{margin-top:18px;background:#222220;border:1px solid #2f2f2c;border-radius:12px;padding:14px 16px;font-size:12.5px;line-height:1.6;color:#e6e6e0}
+  .req-foot{display:flex;justify-content:flex-end;margin-top:10px}
+  .btn-ghost{border:1px solid #3a3a38;border-radius:8px;padding:8px 12px;font-size:11.5px;font-weight:600;color:#fff}
+  .btn-ghost:hover{border-color:#fff}
+
+  .step{border-top:1px solid var(--line);margin-top:40px;padding-top:34px}
+  .step-head{display:flex;align-items:center;gap:12px}
+  .step-n{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+  .step h3{font-size:24px;font-weight:700;letter-spacing:-.035em}
+  .step-text{font-size:13.5px;line-height:1.65;color:#55554f;margin-top:12px}
+  .media{margin:22px auto 0;width:220px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#a7a29b,#2b2b2b);box-shadow:0 18px 36px -22px rgba(0,0,0,.45);display:grid;place-items:center;color:rgba(255,255,255,.7);font-size:11px;text-align:center;padding:10px}
+  .media.wide{width:100%;max-width:520px;aspect-ratio:16/9}
+  .media img,.media video{width:100%;height:100%;object-fit:cover;display:block}
+  .media:has(img),.media:has(video){padding:0}
+
+  .pcard{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .pcard-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 12px 18px;border-bottom:1px solid var(--line)}
+  .pcard-h b{font-size:13px;font-weight:700}
+  .pcard-h span{font-size:13px;font-weight:300;color:var(--muted)}
+  .copy{font-size:11.5px;font-weight:600;color:#fff;background:var(--blue);padding:8px 12px;border-radius:8px;white-space:nowrap}
+  .copy:hover{background:var(--blue-dark)}
+  .pbody{position:relative;padding:16px 18px;font-size:12.5px;line-height:1.7;color:#3f3f3a;white-space:pre-wrap;max-height:300px;overflow:hidden}
+  .pbody b{color:var(--ink);font-weight:700;font-size:11px;letter-spacing:.04em}
+  .pcard.open .pbody{max-height:none}
+  .pbody::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(rgba(255,255,255,0),#fff)}
+  .pcard.open .pbody::after,.pcard.short .pbody::after{display:none}
+  .more{display:block;width:100%;padding:11px;border-top:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--blue)}
+  .pcard.short .more{display:none}
+
+  .r-end{border-top:1px solid var(--line);margin-top:44px;padding-top:22px}
+  .back{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .back:hover{color:var(--ink)}
+
+  .r-aside{position:sticky;top:24px}
+  .r-aside .media{width:100%;margin:0;border-radius:18px}
+  .r-aside .cap{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-top:10px}
+  .r-aside .cap b{color:var(--ink);font-weight:600}
+
+  @media (max-width:860px){
+    .r-wrap{grid-template-columns:1fr;gap:28px}
+    .r-aside{position:static;order:-1;max-width:240px;margin:0 auto;width:100%}
+  }
+
+  @media (max-width:640px){
+    .fan .s1{display:none}
+    .fan .s2{width:96px;height:172px}
+    .fan .s3{width:116px;height:206px}
+    .trio{height:280px}
+    .trio .main{width:140px;height:250px}
+    .trio .side{width:108px;height:146px;top:58px}
+    .trio .l{left:calc(50% - 158px)}
+    .trio .r{right:calc(50% - 158px)}
+    .trio .side .chip{font-size:8.5px;padding:4px 7px;bottom:7px}
+    .trio .side .chip i{display:none}
+    .trio .chip .ls{display:inline}
+    .trio .chip .ls ~ *, .trio .chip .lf:has(+ .ls){display:none}
+    .paste{flex-wrap:wrap;padding:6px}
+    .paste .x{display:none}
+    .paste input{padding:10px}
+    .paste .btn-blue{width:100%}
+    .gate h2{font-size:27px}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8 8 0 0 1-11.7 7.1L3.5 20l1.4-4.9A8 8 0 1 1 20.5 11.5z"/></symbol>
+    <symbol id="i-repost" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5l3 3-3 3"/><path d="M4 11V9.5a4 4 0 0 1 4-4h12"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 13v1.5a4 4 0 0 1-4 4H4"/></symbol>
+    <symbol id="i-like" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-8.5-4.9-8.5-11A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.5 2.9c0 6.1-8.5 11-8.5 11z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 21l-6.5-4.5L5.5 21V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5"/><path d="M7 8.5l5-5 5 5"/><path d="M4.5 14v4.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V14"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.8-1.3"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ LANDING ============ -->
+<div class="landing">
+  <nav class="nav">
+    <a class="brand" href="./"><span class="brand-mark av js-av"></span><span class="js-brand"></span></a>
+    <a class="findme js-findme" target="_blank" rel="noopener">Find me on X</a>
+  </nav>
+
+  <div class="fan" id="fan"></div>
+
+  <section class="hero">
+    <h1>You read the post.<br><em>Now get the workflow.</em></h1>
+    <p class="sub">Paste a link to my post.<br>Get the prompt and workflow behind the video.</p>
+
+    <form class="paste" id="pasteForm" autocomplete="off" novalidate>
+      <span class="x"><svg class="ico"><use href="#i-x"/></svg></span>
+      <input id="link" type="url" inputmode="url" placeholder="Paste the link to my post…" aria-label="Link to a post by @jacobrodri_" />
+      <button class="btn-blue" type="submit">Get the resource</button>
+    </form>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section class="how">
+    <h2>How <em>it works.</em></h2>
+    <div class="steps">
+      <div class="dots"><i class="on"></i><i></i><i></i></div>
+      <h3 id="stepTitle">Copy the post link</h3>
+      <p id="stepText">On my post on X, tap Share, then Copy link.</p>
+      <div class="stage">
+        <div class="scene on">
+          <div class="tw-head"><div class="av js-av"></div><div><div class="tw-name js-name"></div><div class="tw-handle js-handle"></div></div></div>
+          <div class="tw-text">Here’s how I made this AI video.</div>
+          <div class="tw-actions"><span><svg class="ico"><use href="#i-reply"/></svg></span><span><svg class="ico"><use href="#i-repost"/></svg></span><span><svg class="ico"><use href="#i-like"/></svg></span><span><svg class="ico"><use href="#i-bookmark"/></svg></span><span class="share"><svg class="ico"><use href="#i-share"/></svg></span></div>
+          <div class="toast">Link copied</div>
+        </div>
+        <div class="scene">
+          <div class="mini-paste"><span class="js-sample-link"></span><b>Get the resource</b></div>
+        </div>
+        <div class="scene">
+          <div class="mini-gate"><div class="t">Follow <em>to unlock</em></div><div class="b1">Follow me on X</div><div class="b2"><svg class="ico"><use href="#i-lock"/></svg> Already followed</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>By <span class="av js-av"></span> <b class="js-brand"></b></footer>
+</div>
+
+<!-- ============ RESOURCE VIEW ============ -->
+<div class="resource" id="resource">
+  <nav class="nav">
+    <a class="brand" href="./"><span class="brand-mark av js-av"></span><span class="js-brand"></span></a>
+    <a class="findme js-findme" target="_blank" rel="noopener">Find me on X</a>
+  </nav>
+  <div class="r-wrap">
+    <main class="r-main">
+      <span class="r-tag"><svg class="ico"><use href="#i-unlock"/></svg> Workflow unlocked</span>
+      <h1 class="r-title" id="rTitle"></h1>
+      <p class="r-desc" id="rDesc"></p>
+      <p class="r-meta" id="rMeta"></p>
+      <div class="r-actions">
+        <button class="btn-blue" id="dlSkill">Download Claude skill</button>
+        <button class="btn-line" id="dlMd">Download .md</button>
+      </div>
+
+      <section class="skillbox">
+        <h2>Using <em>the Claude skill?</em></h2>
+        <ol>
+          <li>Download the skill above and add it to Claude: <b>Settings → Capabilities → Skills → Upload</b>.</li>
+          <li>Open a new chat and paste the request below.</li>
+          <li>Claude walks you through every step, tells you which model and settings to use, and hands you each prompt ready to paste.</li>
+        </ol>
+        <div class="req" id="rReq"></div>
+        <div class="req-foot"><button class="btn-ghost" id="copyReq">Copy request</button></div>
+      </section>
+
+      <div id="rSteps"></div>
+
+      <div class="r-end"><button class="back" id="backBtn">← Paste another link</button></div>
+    </main>
+    <aside class="r-aside">
+      <div class="media" id="rResult"></div>
+      <div class="cap"><b>Final result</b><span id="rSpecs"></span></div>
+    </aside>
+  </div>
+  <footer>By <span class="av js-av"></span> <b class="js-brand"></b></footer>
+</div>
+
+<!-- ============ FOLLOW GATE ============ -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate">
+    <button class="close" id="closeGate" aria-label="Close">✕</button>
+    <div class="pfp"><div class="av js-av"></div><span class="xb"><svg class="ico"><use href="#i-x"/></svg></span></div>
+    <h2 id="gateTitle">Made to be shared<br><em>with my followers.</em></h2>
+    <p class="gsub">Follow <b class="js-handle"></b> on X<br>for the ideas behind the videos.</p>
+    <div class="rows">
+      <div class="row"><span class="n">01</span><a class="btn-blue" id="followBtn" target="_blank" rel="noopener">Follow me on X</a></div>
+      <div class="row"><span class="n">02</span><button class="sec" id="confirmBtn" aria-disabled="true"><span class="fill"></span><span id="lockIcon"><svg class="ico"><use href="#i-lock"/></svg></span> Already followed<span class="count" id="count"></span></button></div>
+    </div>
+    <div class="hint" id="hint"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG — edita solo esto
+   ========================================================= */
+const CONFIG = {
+  handle: "jacobrodri_",          // tu @ en X (sin @)
+  name: "Jacob Rodri",            // nombre que sale en la tarjeta
+  brand: "jacob",                 // parte del logo en negro
+  brandDim: "rodri",              // parte del logo en gris
+  avatar: "",                     // URL de tu foto (vacío = usa unavatar.io con tu @)
+  // Vídeos/fotos del abanico de arriba (5 máx). Vacío = tarjetas de color.
+  // Portada: 1 vídeo en el centro + (opcional) 2 imágenes detrás a los lados.
+  // Cuando tengas 5 vídeos, pon heroMedia: [ {...}, {...}, {...}, {...}, {...} ] y se usa el abanico de 5.
+  heroMedia: [
+    { type: "img",   src: "media/selfie.webp",          label: "Selfie" },
+    { type: "video", src: "media/final.mp4",            label: "Final video", poster: "media/final-poster.jpg" },
+    { type: "img",   src: "media/character-sheet.webp", label: "Character sheet", short: "Sheet", pos: "0% 0%" },
+  ],
+};
+
+/* Un objeto por tweet. postUrl = link del tweet; slug = link público (?r=slug) */
+const RESOURCES = [
+  {
+    postUrl: "https://x.com/jacobrodri_/status/0000000000000000000", // ← link de tu tweet
+    slug: "ai-home-workout",
+    title: "AI Home",
+    titleLight: "Workout",
+    description: "Create a natural bedroom selfie, lock the character with a six-view sheet, and turn a real workout clip into a full-body garage-gym session with your AI influencer.",
+    tools: "Seedream 5.5 / GPT Image 2.6 / Wan 3.0 Prime",
+    specs: "9:16 · 18 seconds",
+    result: { type: "video", src: "media/final.mp4", poster: "media/final-poster.jpg" },
+    skillUrl: "skills/ai-home-workout.zip",
+    claudeRequest: "Use the ai-home-workout skill. Ask me which step I want to start from — I can use the included selfie and character sheet to jump straight to the video. Before generating anything, show me the model, settings and references you'll use, and give me the full prompt ready to copy.",
+    steps: [
+      {
+        title: "Create the bedroom selfie",
+        text: "Run the prompt in Seedream 5.5 at 1:1 and generate a few variations. Keep the one that looks most like a real front-camera photo — freckles, rosy cheeks, slightly messy hair. It becomes the identity reference for everything else.",
+        media: { type: "img", src: "media/selfie.webp", ratio: "1/1" },
+        prompt: { tool: "Seedream 5.5", name: "Bedroom selfie", body:
+`SUBJECT: 20-year-old woman with long, wavy dark-brown hair parted in the middle, a few loose strands across her face. Warm brown eyes, thick natural brows, light freckles across her nose and cheeks, naturally rosy cheeks, soft closed-mouth smile. Minimal makeup, natural skin texture with visible pores.
+
+OUTFIT: fitted white ribbed long-sleeve top with a scoop neckline, thin lace trim and a tiny satin bow at the centre.
+
+POSE: arm-extended front-camera selfie, phone held slightly above eye level, her extended arm entering the frame from the left, shoulders relaxed, head tilted very slightly.
+
+SETTING: sitting on a bed with rumpled white sheets. Behind her, a plain beige wall with five small travel photo prints taped in a loose grid — an ancient amphitheatre, a seaside sunset, narrow European streets. A dark wooden door with a silver handle on the right.
+
+LIGHTING: soft daylight from a window, even and slightly cool, gentle shadows, no flash.
+
+CAMERA: iPhone front camera, square 1:1, mild wide-angle distortion near the edges, light grain, natural smartphone HDR.
+
+NEGATIVE: no beauty filter, no plastic or over-smoothed skin, no heavy makeup, no studio lighting, no extra fingers, no text or watermarks.` },
+      },
+      {
+        title: "Build the character sheet",
+        text: "Attach the selfie in GPT Image 2.6 and generate the six-view sheet in the workout outfit. Check that face, hair, body proportions and outfit match in every view — if one drifts, regenerate. This sheet is what the video uses for identity.",
+        media: { type: "img", src: "media/character-sheet.webp", ratio: "1168/880", wide: true },
+        prompt: { tool: "GPT Image 2.6", name: "Character sheet", body:
+`REFERENCE: use the attached selfie as the only identity reference — same face, freckles, eye colour, hair colour, length and wave.
+
+LAYOUT: landscape character reference sheet on a pure white seamless background, two rows of three. Top row: full body front, full body right profile, full body back. Bottom row: head-and-shoulders close-ups — front, profile, back of the head.
+
+OUTFIT: fitted white ribbed long-sleeve top with a scoop neckline, lace trim and a tiny bow; grey high-waisted cotton shorts; black crew socks; no shoes.
+
+POSE: neutral standing, arms relaxed at the sides, feet hip-width apart, soft natural expression in the front close-up.
+
+CONSISTENCY: identical face, hairstyle, body proportions, skin tone and outfit across all six views.
+
+LIGHTING: soft, even studio light with a faint floor shadow.
+
+NEGATIVE: no text, no labels, no borders, no extra people, no outfit changes between views, no shoes.` },
+      },
+      {
+        title: "Recreate the workout",
+        text: "In Wan 3.0 Prime, use reference-to-video at 9:16. Attach the character sheet as Image 1 for identity and outfit, and your reference workout clip as Video 1 for the moves, camera, garage gym and timing. Generate 2–3 takes and keep the cleanest one.",
+        media: { type: "video", src: "media/final.mp4", poster: "media/final-poster.jpg" },
+        prompt: { tool: "Wan 3.0 Prime", name: "Garage-gym workout", body:
+`OUTPUT: one continuous, uncut vertical 9:16 smartphone video of about 18 seconds. Recreate the reference video's workout, camera position, environment, lighting, timing and audio atmosphere.
+
+IDENTITY: perform a complete head-to-toe character replacement, not a face swap. Every frame must show the woman from <<<image_1>>> — same face, long wavy dark-brown hair, body proportions and skin tone.
+
+OUTFIT: white ribbed long-sleeve top, grey high-waisted cotton shorts, black crew socks, no shoes — exactly as in <<<image_1>>>.
+
+WORKOUT: follow <<<video_1>>> move for move with a pair of hex dumbbells — squat to press, squat to reverse lunge, then mountain climbers with her hands on the dumbbells. Natural effort, controlled reps, real weight in the movement.
+
+SETTING: home garage gym — closed white roll-up garage door, black rubber floor, power rack with barbell and plates, wall mirror, step platforms and kettlebells along the side, a strip of daylight under the door.
+
+CAMERA: static phone on a tripod behind her at hip height, no camera movement, no cuts, no zoom.
+
+LIGHTING: soft daylight through the garage door, slightly cool and even.
+
+NEGATIVE: no outfit changes, no face morphing, no extra limbs or fingers, no floating dumbbells, no slow motion, no cinematic colour grading, no on-screen text.
+
+FINAL: <<<video_1>>> supplies motion, timing, camera, environment and lighting ONLY. The person in the reference video must not appear in any frame.` },
+      },
+      {
+        title: "Add the captions and finish",
+        text: "Add the small centred captions in CapCut or the TikTok editor — “full body 40 min”, then each exercise with “10 reps” as it starts. Check that her face and outfit stay the same through the whole clip, trim any frame that morphs, and keep the natural gym audio.",
+      },
+    ],
+  },
+];
+/* ========================================================= */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const $$ = s => [...document.querySelectorAll(s)];
+const FOLLOW_KEY = "followed_" + CONFIG.handle.toLowerCase();
+const profileUrl = "https://x.com/" + CONFIG.handle;
+const followUrl = "https://x.com/intent/follow?screen_name=" + encodeURIComponent(CONFIG.handle);
+const avatarUrl = CONFIG.avatar || ("https://unavatar.io/x/" + CONFIG.handle);
+
+/* ---- fill brand bits ---- */
+const brandHTML = `${esc(CONFIG.brand)}<span class="dim">${esc(CONFIG.brandDim)}</span>`;
+$$(".js-brand").forEach(e => e.innerHTML = brandHTML);
+$$(".js-findme").forEach(e => e.href = profileUrl);
+$("#followBtn").href = followUrl;
+$("#link").setAttribute("aria-label", "Link to a post by @" + CONFIG.handle);
+$$(".js-handle").forEach(e => e.textContent = "@" + CONFIG.handle);
+$$(".js-name").forEach(e => e.textContent = CONFIG.name);
+$$(".js-sample-link").forEach(e => e.textContent = "https://x.com/" + CONFIG.handle + "/status/…");
+$$(".js-av").forEach(e => {
+  e.textContent = CONFIG.name.charAt(0);
+  const img = new Image();
+  img.onload = () => { e.style.backgroundImage = `url("${avatarUrl}")`; e.textContent = ""; };
+  img.src = avatarUrl;
+});
+
+/* ---- hero fan ---- */
+(() => {
+  const items = CONFIG.heroMedia.filter(Boolean);
+  const el = (m, extra = "") => m.type === "video"
+    ? `<video src="${m.src}" ${m.poster ? `poster="${m.poster}"` : ""} autoplay muted loop playsinline style="${extra}"></video>`
+    : `<img src="${m.src}" alt="" style="${extra}">`;
+  if (items.length < 5) {
+    // 1 o 3 piezas: vídeo grande al centro, imágenes detrás a los lados
+    const main = items.find(m => m.type === "video") || items[0];
+    const sides = items.filter(m => m !== main).slice(0, 2);
+    const chip = (m, n) => m.label ? `<span class="chip"><i>${n}</i><span class="lf">${m.label}</span>${m.short ? `<span class="ls">${m.short}</span>` : ""}</span>` : "";
+    const fan = $("#fan");
+    fan.className = "trio" + (sides.length ? "" : " one");
+    fan.innerHTML =
+      (sides[0] ? `<div class="card side l">${el(sides[0], sides[0].pos ? "object-position:" + sides[0].pos : "")}${chip(sides[0], "01")}</div>` : "") +
+      `<div class="card main">${el(main)}${chip(main, sides.length ? "03" : "")}</div>` +
+      (sides[1] ? `<div class="card side r">${el(sides[1], sides[1].pos ? "object-position:" + sides[1].pos : "")}${chip(sides[1], "02")}</div>` : "");
+    return;
+  }
+  const sizes = ["s1","s2","s3","s2","s1"];
+  const tones = ["#8f8a85","#a7a29b","#5b5a58","#9c958d","#6e6c69"];
+  $("#fan").innerHTML = sizes.map((s,i) => {
+    const m = CONFIG.heroMedia[i];
+    if (!m) return `<div class="m ${s} ph" style="background:linear-gradient(160deg,${tones[i]},#2b2b2b)"></div>`;
+    return m.type === "video"
+      ? `<div class="m ${s}"><video src="${m.src}" autoplay muted loop playsinline></video></div>`
+      : `<div class="m ${s}"><img src="${m.src}" alt=""></div>`;
+  }).join("");
+})();
+
+/* ---- how-it-works carousel ---- */
+(() => {
+  const steps = [
+    ["Copy the post link", "On my post on X, tap Share, then Copy link."],
+    ["Paste it here", "Drop the link in the box above and hit Get the resource."],
+    ["Follow & unlock", "Follow me on X and the full workflow opens."],
+  ];
+  let i = 0;
+  setInterval(() => {
+    i = (i + 1) % steps.length;
+    $$(".dots i").forEach((d,k) => d.classList.toggle("on", k === i));
+    $$(".scene").forEach((d,k) => d.classList.toggle("on", k === i));
+    $("#stepTitle").textContent = steps[i][0];
+    $("#stepText").textContent = steps[i][1];
+  }, 3200);
+})();
+
+/* ---- link parsing ---- */
+function statusId(url) {
+  const m = String(url).trim().match(/^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status(?:es)?\/(\d+)/i);
+  return m ? { user: m[1].toLowerCase(), id: m[2] } : null;
+}
+function findResource(url) {
+  const p = statusId(url);
+  if (!p) return { error: "That doesn’t look like a link to a post on X." };
+  if (p.user !== CONFIG.handle.toLowerCase()) return { error: "Paste a link to a post by @" + CONFIG.handle + "." };
+  const r = RESOURCES.find(r => (statusId(r.postUrl) || {}).id === p.id);
+  return r ? { resource: r } : { error: "There’s no workflow for that post yet." };
+}
+
+/* ---- paste form ---- */
+let pending = null;
+$("#pasteForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const res = findResource($("#link").value);
+  if (res.error) {
+    $("#msg").textContent = res.error;
+    $("#pasteForm").classList.remove("err"); void $("#pasteForm").offsetWidth; $("#pasteForm").classList.add("err");
+    return;
+  }
+  $("#msg").textContent = "";
+  requestResource(res.resource);
+});
+$("#link").addEventListener("input", () => { $("#msg").textContent = ""; $("#pasteForm").classList.remove("err"); });
+
+function requestResource(r) {
+  if (localStorage.getItem(FOLLOW_KEY) === "1") return showResource(r);
+  pending = r;
+  openGate();
+}
+
+/* ---- follow gate ---- */
+const COUNTDOWN = 5;           // segundos que tarda en desbloquearse "Already followed"
+let followAt = 0, tick = null;
+function setConfirm(ready) {
+  const b = $("#confirmBtn");
+  b.setAttribute("aria-disabled", ready ? "false" : "true");
+  b.classList.toggle("ready", ready);
+  $("#lockIcon").innerHTML = `<svg class="ico"><use href="#i-${ready ? "unlock" : "lock"}"/></svg>`;
+}
+function resetCountdown() {
+  clearInterval(tick); tick = null; followAt = 0;
+  $("#confirmBtn").classList.remove("counting");
+  $("#confirmBtn").style.setProperty("--p", "0%");
+  $("#count").textContent = "";
+}
+// Basado en la hora real: sigue contando aunque estén en la pestaña de X
+function updateCountdown() {
+  const left = COUNTDOWN - (Date.now() - followAt) / 1000;
+  if (left <= 0) {
+    clearInterval(tick); tick = null;
+    $("#confirmBtn").classList.remove("counting");
+    $("#confirmBtn").style.setProperty("--p", "100%");
+    $("#count").textContent = "";
+    setConfirm(true);
+    $("#hint").textContent = "";
+    return;
+  }
+  $("#confirmBtn").style.setProperty("--p", ((1 - left / COUNTDOWN) * 100).toFixed(1) + "%");
+  $("#count").textContent = Math.ceil(left) + "s";
+}
+function openGate() {
+  resetCountdown(); setConfirm(false); $("#hint").textContent = "";
+  $("#overlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeGate() {
+  $("#overlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+$("#closeGate").onclick = closeGate;
+$("#overlay").addEventListener("click", e => { if (e.target.id === "overlay") closeGate(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeGate(); });
+
+// Al pulsar "Follow me on X" empieza la cuenta atrás; al llegar a 0 se desbloquea "Already followed"
+$("#followBtn").addEventListener("click", () => {
+  if (followAt) return;              // ya está contando o desbloqueado
+  followAt = Date.now();
+  $("#confirmBtn").classList.add("counting");
+  updateCountdown();
+  tick = setInterval(updateCountdown, 100);
+});
+document.addEventListener("visibilitychange", () => { if (tick) updateCountdown(); });
+
+$("#confirmBtn").addEventListener("click", () => {
+  if ($("#confirmBtn").getAttribute("aria-disabled") === "true") {
+    $("#hint").textContent = followAt ? "Almost there — give it a second." : "Tap “Follow me on X” first.";
+    return;
+  }
+  localStorage.setItem(FOLLOW_KEY, "1");
+  closeGate();
+  if (pending) showResource(pending);
+});
+
+/* ---- resource view ---- */
+let current = null;
+const media = (m, label) => {
+  if (!m || !m.src) return `Add ${label}`;
+  return m.type === "video"
+    ? `<video src="${esc(m.src)}" ${m.poster ? `poster="${esc(m.poster)}"` : ""} autoplay muted loop playsinline></video>`
+    : `<img src="${esc(m.src)}" alt="">`;
+};
+const fmtPrompt = t => esc(t).replace(/^([A-Z][A-Z0-9 /&-]{1,30}):/gm, "<b>$1:</b>");
+const copyBtn = (btn, text, label) => {
+  navigator.clipboard.writeText(text);
+  btn.textContent = "Copied ✓";
+  setTimeout(() => btn.textContent = label, 1500);
+};
+function showResource(r) {
+  current = r;
+  $("#rTitle").innerHTML = esc(r.title) + (r.titleLight ? ` <em>${esc(r.titleLight)}</em>` : "");
+  $("#rDesc").textContent = r.description;
+  $("#rMeta").innerHTML = `<b>${esc(r.tools)}</b> · ${esc(r.specs)}`;
+  $("#rSpecs").textContent = r.specs;
+  $("#rResult").innerHTML = media(r.result, "your final video");
+  $("#rReq").textContent = r.claudeRequest;
+  $("#rSteps").innerHTML = r.steps.map((st, i) => `
+    <section class="step">
+      <div class="step-head"><span class="step-n">${i + 1}</span><h3>${esc(st.title)}</h3></div>
+      <p class="step-text">${esc(st.text)}</p>
+      ${st.media ? `<div class="media${st.media.wide ? " wide" : ""}"${st.media.ratio ? ` style="aspect-ratio:${st.media.ratio};${st.media.ratio === "1/1" ? "width:320px" : ""}"` : ""}>${media(st.media, "media for step " + (i + 1))}</div>` : ""}
+      ${st.prompt ? `
+      <div class="pcard" data-i="${i}">
+        <div class="pcard-h"><div><b>${esc(st.prompt.tool)}</b> <span>· ${esc(st.prompt.name)}</span></div><button class="copy">Copy prompt</button></div>
+        <div class="pbody">${fmtPrompt(st.prompt.body)}</div>
+        <button class="more">Show full prompt</button>
+      </div>` : ""}
+    </section>`).join("");
+  $$("#rSteps .pcard").forEach(card => {
+    const st = r.steps[card.dataset.i];
+    card.querySelector(".copy").onclick = e => copyBtn(e.currentTarget, st.prompt.body, "Copy prompt");
+    const body = card.querySelector(".pbody"), more = card.querySelector(".more");
+    more.onclick = () => { card.classList.toggle("open"); more.textContent = card.classList.contains("open") ? "Show less" : "Show full prompt"; };
+    requestAnimationFrame(() => { if (body.scrollHeight <= body.clientHeight + 4) card.classList.add("short"); });
+  });
+  document.body.classList.add("show-resource");
+  history.replaceState(null, "", "?r=" + r.slug);
+  window.scrollTo(0, 0);
+}
+$("#copyReq").onclick = e => current && copyBtn(e.currentTarget, current.claudeRequest, "Copy request");
+$("#backBtn").onclick = () => {
+  document.body.classList.remove("show-resource");
+  history.replaceState(null, "", location.pathname);
+  $("#link").value = "";
+  window.scrollTo(0, 0);
+};
+
+/* ---- downloads ---- */
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+  a.download = name;
+  a.click();
+}
+function promptsMd(r) {
+  return [
+    `# ${r.title}${r.titleLight ? " " + r.titleLight : ""}`, "",
+    r.description, "",
+    `Tools: ${r.tools}  `, `Specs: ${r.specs}`, "",
+    ...r.steps.flatMap((st, i) => [
+      `## ${i + 1}. ${st.title}`, "", st.text, "",
+      ...(st.prompt ? [`**${st.prompt.tool} · ${st.prompt.name}**`, "", "```", st.prompt.body, "```", ""] : []),
+    ]),
+    "---", `By @${CONFIG.handle} · ${profileUrl}`,
+  ].join("\n");
+}
+function skillMd(r) {
+  return [
+    "---",
+    `name: ${r.slug}`,
+    `description: Guide the user step by step through the "${r.title}${r.titleLight ? " " + r.titleLight : ""}" AI video workflow (${r.tools}). Use when they want to create this kind of AI influencer content.`,
+    "---", "",
+    `# ${r.title}${r.titleLight ? " " + r.titleLight : ""}`, "",
+    "## How to run this skill", "",
+    "- Work through the steps below one at a time. Ask which step the user wants to start with.",
+    "- Before each generation, state the model, aspect ratio and which reference images or videos to attach.",
+    "- Give each prompt in full in a code block so it can be pasted directly. Adapt details (age, hair, outfit, location) only if the user asks.",
+    "- After each step, ask the user to check the result against the checklist in that step before moving on.", "",
+    promptsMd(r).split("\n").slice(2).join("\n"),
+  ].join("\n");
+}
+$("#dlMd").onclick = () => current && download(current.slug + "-prompts.md", promptsMd(current));
+$("#dlSkill").onclick = () => {
+  if (!current) return;
+  if (current.skillUrl) { const a = document.createElement("a"); a.href = current.skillUrl; a.download = ""; a.click(); return; }
+  download("SKILL.md", skillMd(current));
+};
+
+/* ---- deep link ?r=slug (still gated) ---- */
+(() => {
+  const slug = new URLSearchParams(location.search).get("r");
+  const r = slug && RESOURCES.find(x => x.slug === slug);
+  if (r) requestResource(r);
+})();
+</script>
+</body>
+</html>
