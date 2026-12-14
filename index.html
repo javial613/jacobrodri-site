@@ -371,7 +371,8 @@ const CONFIG = {
 /* Un objeto por tweet. postUrl = link del tweet; slug = link público (?r=slug) */
 const RESOURCES = [
   {
-    postUrl: "https://x.com/jacobrodri_/status/0000000000000000000", // ← link de tu tweet
+    default: true,  // ← cualquier tweet tuyo sin recurso propio lleva aquí
+    postUrl: "",    // ← opcional: link de un tweet concreto para este recurso
     slug: "ai-home-workout",
     title: "AI Home",
     titleLight: "Workout",
@@ -532,7 +533,10 @@ function findResource(url) {
   const p = statusId(url);
   if (!p) return { error: "That doesn’t look like a link to a post on X." };
   if (p.user !== CONFIG.handle.toLowerCase()) return { error: "Paste a link to a post by @" + CONFIG.handle + "." };
-  const r = RESOURCES.find(r => (statusId(r.postUrl) || {}).id === p.id);
+  // 1) Si el tweet tiene su propio recurso (postUrl), va a ese.
+  // 2) Si no, cualquier post tuyo lleva al recurso marcado como default (o al primero).
+  const r = RESOURCES.find(r => r.postUrl && (statusId(r.postUrl) || {}).id === p.id)
+         || RESOURCES.find(r => r.default) || RESOURCES[0];
   return r ? { resource: r } : { error: "There’s no workflow for that post yet." };
 }
 
