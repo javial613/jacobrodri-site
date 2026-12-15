@@ -404,9 +404,17 @@ const RESOURCES = [
     steps: [
       {
         title: "Write the product brief",
-        text: "Every prompt below runs on this brief, so spend five minutes on it. Paste it into Claude or ChatGPT and let it interview you — the two answers that matter most are what the buyer literally sees when it arrives, and the date after which it's too late to buy.",
+        text: "Every prompt below runs on this brief, so spend five minutes on it. Paste it into Claude or ChatGPT and start by giving it the link to your product page — it reads the page itself, fills in everything it can, and only asks you about what's missing. The two answers that matter most are what the buyer literally sees when it arrives, and the date after which it's too late to buy.",
         prompt: { tool: "Claude / ChatGPT", name: "Product brief", body:
-`ROLE: you are a direct-response creative strategist. Interview me one question at a time until every field below is filled, then print the finished brief.
+`ROLE: you are a direct-response creative strategist building a brief for my Meta ads.
+
+STEP 1 — YOUR FIRST MESSAGE: ask me only for the link to my product page (store, landing page or app listing). Nothing else yet.
+
+STEP 2 — RESEARCH: open the link and browse it yourself: the product page, pricing, reviews, FAQ, delivery or shipping info, and the main images. Fill in every field below that the site answers, and mark each one "(from the site)". Describe what the product looks like from its images. If you can't open the link, say so and ask me to paste the page text or screenshots instead.
+
+STEP 3 — INTERVIEW: show me the draft, then ask me about the missing or unclear fields one question at a time. Don't ask about anything the site already answered — just ask me to confirm.
+
+STEP 4: print the finished brief.
 
 PRODUCT: what it is, in one sentence a 60-year-old would understand.
 PRICE: the price, and any offer.
