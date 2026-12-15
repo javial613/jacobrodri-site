@@ -49,6 +49,31 @@
   .fan .s1{width:100px;height:180px}
   .fan .s2{width:118px;height:210px}
   .fan .s3{width:136px;height:244px}
+  /* duo: una tarjeta por guía */
+  .duo{display:flex;justify-content:center;align-items:center;gap:22px;margin:18px auto 0;padding:0 16px}
+  .gcard{position:relative;width:200px;height:290px;border-radius:20px;overflow:hidden;border:3px solid #fff;background:#1d2b6b;box-shadow:0 24px 48px -22px rgba(0,0,0,.5);flex:none;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .gcard.l{transform:rotate(-4deg)}
+  .gcard.r{transform:rotate(4deg) translateY(10px)}
+  .duo:hover .gcard.l{transform:rotate(-6deg) translateX(-6px)}
+  .duo:hover .gcard.r{transform:rotate(6deg) translate(6px,10px)}
+  .gcard video{width:100%;height:100%;object-fit:cover;display:block}
+  .gcard::after{content:"";position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(to top,rgba(10,14,30,.88),rgba(10,14,30,0));pointer-events:none}
+  .collage{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 20%,#3a55d9,#16226a)}
+  .collage img{position:absolute;width:46%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;border:2px solid rgba(255,255,255,.9);box-shadow:0 10px 20px -8px rgba(0,0,0,.6);top:13%}
+  .collage .c0{left:6%;transform:rotate(-9deg);top:17%}
+  .collage .c1{left:27%;z-index:2;width:50%;top:9%}
+  .collage .c2{right:6%;transform:rotate(9deg);top:17%}
+  .gbadge{position:absolute;top:10px;left:10px;z-index:3;font-size:10px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--ink)}
+  .gbadge.new{background:var(--blue);color:#fff}
+  .gfoot{position:absolute;left:14px;right:14px;bottom:13px;z-index:3;color:#fff;display:flex;flex-direction:column;gap:3px}
+  .gfoot b{font-size:15px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  .gfoot small{font-size:10.5px;color:rgba(255,255,255,.75);font-weight:500}
+  @media (max-width:600px){
+    .duo{gap:12px}
+    .gcard{width:148px;height:220px;border-radius:16px}
+    .gfoot b{font-size:12.5px}
+    .gfoot small{font-size:9.5px}
+  }
   /* trio: selfie · video · sheet */
   .trio{position:relative;height:330px;max-width:520px;margin:10px auto 0;display:flex;justify-content:center;align-items:center}
   .trio .card{position:absolute;border-radius:16px;overflow:hidden;background:#ddd;box-shadow:0 22px 44px -20px rgba(0,0,0,.45);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -386,7 +411,8 @@ const CONFIG = {
   // Vídeos/fotos del abanico de arriba (5 máx). Vacío = tarjetas de color.
   // Portada: 1 vídeo en el centro + (opcional) 2 imágenes detrás a los lados.
   // Cuando tengas 5 vídeos, pon heroMedia: [ {...}, {...}, {...}, {...}, {...} ] y se usa el abanico de 5.
-  // Portada: mezcla de los dos posts (anuncios + chica). null = usa el "hero" del recurso default.
+  // Portada: una tarjeta por guía (los recursos con "cover"). Pon heroCards: false para volver al abanico.
+  heroCards: true,
   heroMedia: [
     { type: "img",   src: "media/ads/ad-110.jpg" },
     { type: "video", src: "media/final.mp4", poster: "media/final-poster.jpg" },
@@ -409,6 +435,8 @@ const RESOURCES = [
       { type: "img", src: "media/ads/ad-109.jpg" },
       { type: "img", src: "media/ads/ad-124.jpg" },
     ],
+    cover: { kind: "collage", imgs: ["media/ads/ad-109.jpg", "media/ads/ad-001.jpg", "media/ads/ad-110.jpg"],
+             badge: "New", title: "The $500K Playbook", sub: "302 Meta ads, broken down" },
     title: "The $500K",
     titleLight: "Playbook",
     credit: { name: "Joshua", handle: "joshiii999", note: "All credit to Joshua — the ads, the results and the launch rules are his. I just broke them down." },
@@ -601,6 +629,8 @@ OUTPUT: one line per ad set: Decision · New budget · Why. Then list which tire
   {
     postUrl: "https://x.com/jacobrodri_/status/2132490734662275199",  // tweet del AI influencer
     slug: "ai-home-workout",
+    cover: { kind: "video", src: "media/final.mp4", poster: "media/final-poster.jpg",
+             badge: "AI influencer", title: "AI Home Workout", sub: "Seedream · GPT Image · Wan" },
     hero: [
       { type: "img",   src: "media/selfie.webp",          label: "Selfie" },
       { type: "video", src: "media/final.mp4",            label: "Final video", poster: "media/final-poster.jpg" },
@@ -709,8 +739,30 @@ $$(".js-av").forEach(e => {
   img.src = avatarUrl;
 });
 
+/* ---- hero cards: una por guía ---- */
+(() => {
+  if (!CONFIG.heroCards) return;
+  const covers = RESOURCES.filter(r => r.cover);
+  if (!covers.length) return;
+  CONFIG.heroDone = true;
+  const fan = $("#fan");
+  fan.className = "duo" + (covers.length === 1 ? " solo" : "");
+  fan.innerHTML = covers.slice(0, 2).map((r, i) => {
+    const c = r.cover;
+    const art = c.kind === "video"
+      ? `<video src="${esc(c.src)}" ${c.poster ? `poster="${esc(c.poster)}"` : ""} autoplay muted loop playsinline></video>`
+      : `<div class="collage">${c.imgs.map((src, k) => `<img class="c${k}" src="${esc(src)}" alt="">`).join("")}</div>`;
+    return `<div class="gcard ${i ? "r" : "l"} k-${c.kind}">
+      ${art}
+      <span class="gbadge${c.badge === "New" ? " new" : ""}">${esc(c.badge)}</span>
+      <div class="gfoot"><b>${esc(c.title)}</b><small>${esc(c.sub)}</small></div>
+    </div>`;
+  }).join("");
+})();
+
 /* ---- hero fan ---- */
 (() => {
+  if (CONFIG.heroDone) return;
   if (!CONFIG.heroMedia) CONFIG.heroMedia = ((RESOURCES.find(r => r.default) || RESOURCES[0]).hero) || [];
   const items = CONFIG.heroMedia.filter(Boolean);
   const el = (m, extra = "") => m.type === "video"
