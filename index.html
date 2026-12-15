@@ -160,6 +160,15 @@
   .r-title em{display:block}
   .r-desc{font-size:15px;line-height:1.6;color:var(--muted);margin-top:20px;max-width:500px}
   .r-meta{font-size:11.5px;color:var(--faint);margin-top:12px}
+  .credit{display:flex;align-items:center;gap:12px;max-width:500px;margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);text-decoration:none;transition:border-color .2s}
+  .credit:hover{border-color:var(--blue)}
+  .credit[hidden]{display:none}
+  .cr-av{width:38px;height:38px;border-radius:50%;flex:none;background:#ddd center/cover}
+  .cr-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+  .cr-txt b{font-size:13px;font-weight:700}
+  .cr-txt b span{font-weight:500;color:var(--faint)}
+  .cr-txt small{font-size:11.5px;color:var(--muted);line-height:1.4}
+  .cr-go{font-size:11.5px;font-weight:700;color:var(--blue);white-space:nowrap}
   .r-meta b{font-weight:500;color:#5c5c56}
   .r-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
   .btn-line{border:1px solid var(--line);background:#fff;border-radius:9px;padding:12px 18px;font-size:13px;font-weight:600;transition:border-color .15s}
@@ -319,6 +328,7 @@
       <span class="r-tag"><svg class="ico"><use href="#i-unlock"/></svg> Workflow unlocked</span>
       <h1 class="r-title" id="rTitle"></h1>
       <p class="r-desc" id="rDesc"></p>
+      <a class="credit" id="rCredit" target="_blank" rel="noopener" hidden></a>
       <p class="r-meta" id="rMeta"></p>
       <div class="r-actions">
         <button class="btn-blue" id="dlSkill">Download Claude skill</button>
@@ -399,9 +409,10 @@ const RESOURCES = [
       { type: "img", src: "media/ads/ad-109.jpg" },
       { type: "img", src: "media/ads/ad-124.jpg" },
     ],
-    title: "The $494K",
-    titleLight: "Ad Playbook",
-    description: "Joshua (@joshiii999) went from 86 followers to #1 in the Higgsfield hackathon selling one Christmas product with Meta ads — nearly $500K in about four weeks. I pulled all 302 of his live ads from the Meta Ad Library, broke them down into the 12 triggers he keeps repeating, and turned them into prompts that write the same kind of ads for any product.",
+    title: "The $500K",
+    titleLight: "Playbook",
+    credit: { name: "Joshua", handle: "joshiii999", note: "All credit to Joshua — the ads, the results and the launch rules are his. I just broke them down." },
+    description: "Joshua went from 86 followers to #1 in the Higgsfield hackathon selling one Christmas product with Meta ads — almost $500K in 25 days. I pulled all 302 of his live ads from the Meta Ad Library, broke them down into the 12 triggers he keeps repeating, and turned them into prompts that write the same kind of ads for any product.",
     tools: "Claude or ChatGPT · GPT Image 2.6 or Nano Banana 3 · Meta Ads",
     specs: "302 live ads · oldest → newest",
     resultLabel: "Every ad he's running",
@@ -873,6 +884,14 @@ function showResource(r) {
   track("guide_view", { resource: r.slug });
   $("#rTitle").innerHTML = esc(r.title) + (r.titleLight ? ` <em>${esc(r.titleLight)}</em>` : "");
   $("#rDesc").textContent = r.description;
+  const cr = $("#rCredit");
+  cr.hidden = !r.credit;
+  if (r.credit) {
+    cr.href = "https://x.com/" + r.credit.handle;
+    cr.innerHTML = `<span class="cr-av" style="background-image:url('https://unavatar.io/x/${esc(r.credit.handle)}')"></span>
+      <span class="cr-txt"><b>Credit: ${esc(r.credit.name)} <span>@${esc(r.credit.handle)}</span></b><small>${esc(r.credit.note)}</small></span>
+      <span class="cr-go">Follow on X ↗</span>`;
+  }
   $("#rMeta").innerHTML = `<b>${esc(r.tools)}</b> · ${esc(r.specs)}`;
   $("#rSpecs").textContent = r.specs;
   $("#rResult").innerHTML = r.result && r.result.type === "img"
