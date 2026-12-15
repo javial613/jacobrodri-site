@@ -192,6 +192,21 @@
   .cr-txt small{font-size:11.5px;color:var(--muted);line-height:1.4}
   .cr-go{font-size:11.5px;font-weight:700;color:var(--blue);white-space:nowrap}
   .r-meta b{font-weight:500;color:#5c5c56}
+  .reco{display:block;margin-top:56px;padding:26px;border-radius:20px;background:linear-gradient(180deg,#E9FBF3 0%,#fff 70%);border:1px solid #CDEFE0;color:var(--ink);text-decoration:none;transition:border-color .2s,transform .2s}
+  .reco[hidden]{display:none}
+  .reco:hover{border-color:#5BBE8F;transform:translateY(-2px)}
+  .reco-top{display:flex;align-items:center;gap:14px}
+  .reco-logo{width:56px;height:56px;border-radius:14px;flex:none;object-fit:cover;background:#5BBE8F}
+  .reco-kicker{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2E9A68}
+  .reco h3{font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.05;margin-top:3px}
+  .reco h3 span{font-weight:400}
+  .reco p{font-size:14.5px;line-height:1.6;color:var(--muted);margin-top:16px;max-width:560px}
+  .reco ul{list-style:none;margin-top:14px;display:grid;gap:8px}
+  .reco li{font-size:13.5px;line-height:1.45;padding-left:24px;position:relative}
+  .reco li::before{content:"";position:absolute;left:0;top:3px;width:15px;height:15px;border-radius:50%;background:#2E9A68 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.2 2.2 4.8-4.8' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
+  .reco-cta{display:inline-flex;align-items:center;gap:8px;margin-top:20px;background:var(--ink);color:#fff;border-radius:10px;padding:12px 18px;font-size:13.5px;font-weight:700}
+  .reco-note{display:block;font-size:11.5px;color:var(--faint);margin-top:10px}
+  @media (max-width:600px){.reco{padding:20px;margin-top:44px}.reco h3{font-size:22px}.reco-logo{width:48px;height:48px}}
   .r-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
   .btn-line{border:1px solid var(--line);background:#fff;border-radius:9px;padding:12px 18px;font-size:13px;font-weight:600;transition:border-color .15s}
   .btn-line:hover{border-color:var(--ink)}
@@ -369,6 +384,7 @@
       </section>
 
       <div id="rSteps"></div>
+      <a class="reco" id="rReco" target="_blank" rel="noopener" hidden></a>
 
       <div class="r-end"><button class="back" id="backBtn">← Paste another link</button></div>
     </main>
@@ -437,6 +453,23 @@ const RESOURCES = [
     title: "The $500K",
     titleLight: "Playbook",
     credit: { name: "Joshua", handle: "joshiii999", note: "All credit to Joshua — the ads, the results and the launch rules are his. I just broke them down." },
+    recommend: {
+      name: "AppKittie",
+      url: "https://www.appkittie.com",
+      logo: "media/appkittie.png",
+      kicker: "My recommendation",
+      title: "Find today's winning ads",
+      titleLight: "on AppKittie",
+      text: "Once you know the triggers, you need fresh winners to steal angles from. AppKittie's winning ad library shows the Meta and TikTok ads that are crushing it right now, so you can see what's working before you spend a cent.",
+      points: [
+        "New winning ads added every day",
+        "Estimated ad spend by country, so you know which markets pay",
+        "Viral TikTok, Reels and Shorts behind each app",
+        "Connects to Claude and ChatGPT, so your agent can pull winning ads into this playbook",
+      ],
+      cta: "Browse the winning ads",
+      note: "Focused on mobile apps (iOS and Android), but the hooks work for any product.",
+    },
     description: "Joshua went from 86 followers to #1 in the Higgsfield hackathon selling one Christmas product with Meta ads — almost $500K in 25 days. I pulled all 302 of his live ads from the Meta Ad Library, broke them down into the 12 triggers he keeps repeating, and turned them into prompts that write the same kind of ads for any product.",
     tools: "Claude or ChatGPT · GPT Image 2.6 or Nano Banana 3 · Meta Ads",
     specs: "302 live ads · oldest → newest",
@@ -940,6 +973,18 @@ function showResource(r) {
     cr.innerHTML = `<span class="cr-av" style="background-image:url('https://unavatar.io/x/${esc(r.credit.handle)}')"></span>
       <span class="cr-txt"><b>Credit: ${esc(r.credit.name)} <span>@${esc(r.credit.handle)}</span></b><small>${esc(r.credit.note)}</small></span>
       <span class="cr-go">Follow on X ↗</span>`;
+  }
+  const rc = $("#rReco");
+  rc.hidden = !r.recommend;
+  if (r.recommend) {
+    const k = r.recommend;
+    rc.href = k.url;
+    rc.innerHTML = `<div class="reco-top"><img class="reco-logo" src="${esc(k.logo)}" alt="${esc(k.name)}"><div><span class="reco-kicker">${esc(k.kicker)}</span><h3>${esc(k.title)} <span>${esc(k.titleLight || "")}</span></h3></div></div>
+      <p>${esc(k.text)}</p>
+      <ul>${k.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <span class="reco-cta">${esc(k.cta)} ↗</span>
+      ${k.note ? `<small class="reco-note">${esc(k.note)}</small>` : ""}`;
+    rc.onclick = () => track("recommend_click", { tool: k.name });
   }
   $("#rMeta").innerHTML = `<b>${esc(r.tools)}</b> · ${esc(r.specs)}`;
   $("#rSpecs").textContent = r.specs;
