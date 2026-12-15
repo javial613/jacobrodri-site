@@ -376,7 +376,14 @@ const CONFIG = {
   // Vídeos/fotos del abanico de arriba (5 máx). Vacío = tarjetas de color.
   // Portada: 1 vídeo en el centro + (opcional) 2 imágenes detrás a los lados.
   // Cuando tengas 5 vídeos, pon heroMedia: [ {...}, {...}, {...}, {...}, {...} ] y se usa el abanico de 5.
-  heroMedia: null,  // null = usa el "hero" del recurso marcado como default
+  // Portada: mezcla de los dos posts (anuncios + chica). null = usa el "hero" del recurso default.
+  heroMedia: [
+    { type: "img",   src: "media/ads/ad-110.jpg" },
+    { type: "video", src: "media/final.mp4", poster: "media/final-poster.jpg" },
+    { type: "img",   src: "media/ads/ad-001.jpg" },
+    { type: "img",   src: "media/selfie.webp" },
+    { type: "img",   src: "media/ads/ad-109.jpg" },
+  ],
 };
 
 /* Un objeto por tweet. postUrl = link del tweet; slug = link público (?r=slug) */
