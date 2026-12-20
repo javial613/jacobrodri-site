@@ -175,7 +175,7 @@
   body.show-resource .landing{display:none}
   body.show-resource .resource{display:block}
   .r-wrap{max-width:1080px;margin:0 auto;padding:18px 24px 0;display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:72px;align-items:start}
-  .r-main{max-width:600px}
+  .r-main{max-width:600px;min-width:0}
   .r-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(31,94,255,.08);padding:6px 11px;border-radius:999px}
   .r-tag .ico{font-size:12px}
   .r-title{font-size:clamp(44px,6vw,76px);font-weight:800;letter-spacing:-.05em;line-height:.98;margin-top:18px}
@@ -256,6 +256,11 @@
   .gallery.g4{grid-template-columns:repeat(4,1fr)}
   @media (max-width:600px){.gallery.g4{grid-template-columns:repeat(2,1fr)}}
   .gallery figure{margin:0}
+  .gallery.gscroll{display:flex;overflow-x:auto;gap:12px;padding-bottom:10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .gallery.gscroll figure{flex:none;width:136px;scroll-snap-align:start}
+  .gallery.gscroll a{aspect-ratio:auto;height:480px;background:#eee}
+  .gallery.gscroll img{object-position:top}
+  @media (max-width:600px){.gallery.gscroll figure{width:118px}.gallery.gscroll a{height:410px}}
   .gallery a{display:block;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:#1d2b6b;box-shadow:0 14px 28px -20px rgba(0,0,0,.5)}
   .gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
   .gallery a:hover img{transform:scale(1.03)}
@@ -264,7 +269,7 @@
   .r-aside .cap b{color:var(--ink);font-weight:600}
 
   @media (max-width:860px){
-    .r-wrap{grid-template-columns:1fr;gap:28px}
+    .r-wrap{grid-template-columns:minmax(0,1fr);gap:28px}
     .r-aside{position:static;order:-1;max-width:240px;margin:0 auto;width:100%}
   }
 
@@ -370,7 +375,7 @@
 
       <section class="skillbox">
         <h2>Using <em>the Claude skill?</em></h2>
-        <ol>
+        <ol id="rSkillSteps">
           <li>Download the skill above and add it to Claude: <b>Settings → Capabilities → Skills → Upload</b>.</li>
           <li>Open a new chat and paste the request below.</li>
           <li>Claude walks you through every step, tells you which model and settings to use, and hands you each prompt ready to paste.</li>
@@ -435,6 +440,103 @@ const CONFIG = {
 const RESOURCES = [
   {
     default: true,  // ← cualquier tweet tuyo sin recurso propio lleva aquí
+    postUrl: "",
+    slug: "onboardings",
+    cover: { kind: "collage", imgs: ["media/onb/02-mise-cover.jpg", "media/onb/01-heyyyy-cover.jpg", "media/onb/04-sociallite-cover.jpg"],
+             badge: "Dec 20", isNew: true, title: "$100K Onboardings", sub: "20 apps, 391 screens mapped" },
+    title: "The $100K",
+    titleLight: "Onboardings",
+    description: "20 apps that launched in 2026 and already make $100K+/month on iOS. I mapped every screen of their onboardings (391 in total) into a design.md per app that your agent can read, plus a skill that rebuilds any of them for your app.",
+    tools: "Claude Code, Codex or Cursor · appkittie MCP (optional)",
+    specs: "20 apps · 391 screens",
+    resultLabel: "All 20 onboardings",
+    result: { type: "img", src: "media/onb/all-onboardings.jpg", ratio: "1666/2358" },
+    skillUrl: "skills/appkittie-onboarding.zip",
+    skillSteps: [
+      "Download the skill above and unzip it into <b>~/.claude/skills</b> (Claude Code). In the Claude app: <b>Settings → Capabilities → Skills → Upload</b>.",
+      "Open your app's project and paste the request below. Swap \"mise\" for the app closest to yours.",
+      "Your agent reads that app's design.md, opens every screen, plans your flow step by step and builds it with your brand.",
+    ],
+    claudeRequest: 'Read every onboarding screen of "mise" and build me an onboarding 1:1 inspired by it, adapted to my app.',
+    recommend: {
+      name: "appkittie",
+      url: "https://appkittie.com",
+      logo: "media/appkittie.png",
+      title: "Every app's onboarding, in one library",
+      text: "appkittie · the library behind this skill",
+      cta: "See onboardings",
+    },
+    steps: [
+      {
+        title: "Pick the app closest to yours",
+        text: "Each strip is one app: three key screens, the color palette, the font, the icon and what it makes per month. Tap one to see it full size. The skill has a design.md for each, with every screen in order, the role of each color, the components and the paywall.",
+        scroll: true,
+        gallery: [
+          { src: "media/onb/01-heyyyy.jpg", thumb: "media/onb/01-heyyyy-sm.jpg", cap: "Heyyyy · $2M/mo" },
+          { src: "media/onb/02-mise.jpg", thumb: "media/onb/02-mise-sm.jpg", cap: "mise · $640K/mo" },
+          { src: "media/onb/03-cardash.jpg", thumb: "media/onb/03-cardash-sm.jpg", cap: "CarDash · $540K/mo" },
+          { src: "media/onb/04-sociallite.jpg", thumb: "media/onb/04-sociallite-sm.jpg", cap: "SocialLite · $480K/mo" },
+          { src: "media/onb/05-atc.jpg", thumb: "media/onb/05-atc-sm.jpg", cap: "ATC Live · $360K/mo" },
+          { src: "media/onb/06-cutai.jpg", thumb: "media/onb/06-cutai-sm.jpg", cap: "CutAI · $290K/mo" },
+          { src: "media/onb/07-smartclean.jpg", thumb: "media/onb/07-smartclean-sm.jpg", cap: "SmartClean AI · $260K/mo" },
+          { src: "media/onb/08-tipple.jpg", thumb: "media/onb/08-tipple-sm.jpg", cap: "Tipple · $240K/mo" },
+          { src: "media/onb/09-biblewatch.jpg", thumb: "media/onb/09-biblewatch-sm.jpg", cap: "BibleWatch · $230K/mo" },
+          { src: "media/onb/10-wello.jpg", thumb: "media/onb/10-wello-sm.jpg", cap: "Wello · $210K/mo" },
+          { src: "media/onb/11-coldtrace.jpg", thumb: "media/onb/11-coldtrace-sm.jpg", cap: "ColdTrace · $200K/mo" },
+          { src: "media/onb/12-cardora.jpg", thumb: "media/onb/12-cardora-sm.jpg", cap: "Cardora · $180K/mo" },
+          { src: "media/onb/13-locato.jpg", thumb: "media/onb/13-locato-sm.jpg", cap: "Locato · $180K/mo" },
+          { src: "media/onb/14-neateat.jpg", thumb: "media/onb/14-neateat-sm.jpg", cap: "NeatEat · $170K/mo" },
+          { src: "media/onb/15-cleartok.jpg", thumb: "media/onb/15-cleartok-sm.jpg", cap: "ClearTok · $150K/mo" },
+          { src: "media/onb/16-trackpack.jpg", thumb: "media/onb/16-trackpack-sm.jpg", cap: "TrackPack · $150K/mo" },
+          { src: "media/onb/17-formo.jpg", thumb: "media/onb/17-formo-sm.jpg", cap: "Formo · $140K/mo" },
+          { src: "media/onb/18-petmira.jpg", thumb: "media/onb/18-petmira-sm.jpg", cap: "PetMira · $130K/mo" },
+          { src: "media/onb/19-wayk.jpg", thumb: "media/onb/19-wayk-sm.jpg", cap: "Wayk · $120K/mo" },
+          { src: "media/onb/20-potto.jpg", thumb: "media/onb/20-potto-sm.jpg", cap: "Potto · $110K/mo" }
+        ],
+      },
+      {
+        title: "Have your agent rebuild it",
+        text: "Paste this in your app's project. The agent opens every screen of the reference, maps your onboarding to it step by step and builds the same structure with your brand, copy and features. It never ships the other app's name, logo or copy.",
+        prompt: { tool: "Claude Code / Codex", name: "Rebuild an onboarding",
+          body: `Read every onboarding screen of "APP NAME" and build me an onboarding 1:1 inspired by it, adapted to my app.
+
+MY APP: [what it does, who it's for, the main result it promises]
+PRICE: [weekly / yearly price, free trial length]
+
+RULES:
+- First write the plan: my onboarding as numbered steps, each mapped to a reference screen ("step 4 = screen 14: savings calculator").
+- Keep the pacing: same number of quiz steps, same moment where value is shown, permissions asked after value, paywall at the end, plus the second-chance offer if the reference has one.
+- Same layout, spacing and component style. My brand, my copy, my features.
+- Never use the reference's name, logo, illustrations or copy.
+- When it's built, run it in the simulator and compare it screen by screen with the reference. Fix spacing, type sizes, buttons and the paywall until it holds up next to it.` },
+      },
+      {
+        title: "Steal the pattern, not just one app",
+        text: "What the 20 flows have in common: around 18 screens, a strong promise on screen 1, one quiz question per screen, a number that mirrors the user's own pain back, social proof, a \"your plan is ready\" screen and the paywall last, with a one-time discount if they close it. Use this to audit the onboarding you already have.",
+        prompt: { tool: "Claude Code / Codex", name: "Audit my onboarding",
+          body: `Using the onboarding-patterns.md and the design.md files in the appkittie-onboarding skill, audit my current onboarding.
+
+1. List my screens in order and label each one: hook, quiz, mirror the pain, social proof, plan ready, permission, paywall, second-chance offer.
+2. Compare my flow with the 3 closest apps in the skill by category.
+3. Tell me what's missing, what's in the wrong order and what to cut.
+4. Give me the new flow as a numbered list, then build the changes.` },
+      },
+      {
+        title: "Need an app that isn't in the 20?",
+        text: "Connect the appkittie MCP and your agent can pull the real onboarding of any app in the library, find the apps already winning in your category and compare one step, like the paywall, across many apps. It's optional: the 20 design.md files work without it.",
+        prompt: { tool: "Claude Code / Codex", name: "Find winners in my category",
+          body: `Use the appkittie MCP to find 3 apps in [CATEGORY] that launched in the last 12 months and make $50K+/month on iOS.
+
+For each one, pull its onboarding screens, then tell me:
+- how many screens it has and the order of the steps
+- what the paywall looks like and where it sits
+- if it has a second-chance offer
+
+Then pick the one closest to my app and rebuild its onboarding for me, following the appkittie-onboarding skill.` },
+      },
+    ],
+  },
+  {
     postUrl: "https://x.com/jacobrodri_/status/2132852061255696875",
     slug: "ad-trigger-playbook",
     hero: [
@@ -445,7 +547,7 @@ const RESOURCES = [
       { type: "img", src: "media/ads/ad-124.jpg" },
     ],
     cover: { kind: "collage", imgs: ["media/ads/ad-109.jpg", "media/ads/ad-001.jpg", "media/ads/ad-110.jpg"],
-             badge: "Dec 15", isNew: true, title: "The $500K Playbook", sub: "302 Meta ads, broken down" },
+             badge: "Dec 15", title: "The $500K Playbook", sub: "302 Meta ads, broken down" },
     title: "The $500K",
     titleLight: "Playbook",
     credit: { name: "Joshua", handle: "joshiii999", note: "All credit to Joshua — the ads, the results and the launch rules are his. I just broke them down." },
@@ -980,12 +1082,14 @@ function showResource(r) {
   $("#rResult").style.aspectRatio = (r.result && r.result.ratio) || "";
   $("#rResLabel").textContent = r.resultLabel || "Final result";
   $("#rReq").textContent = r.claudeRequest;
+  if (!window._defaultSkillSteps) window._defaultSkillSteps = $("#rSkillSteps").innerHTML;
+  $("#rSkillSteps").innerHTML = r.skillSteps ? r.skillSteps.map(x => `<li>${x}</li>`).join("") : window._defaultSkillSteps;
   $("#rSteps").innerHTML = r.steps.map((st, i) => `
     <section class="step">
       <div class="step-head"><span class="step-n">${i + 1}</span><h3>${esc(st.title)}</h3></div>
       <p class="step-text">${esc(st.text)}</p>
       ${st.media ? `<div class="media${st.media.wide ? " wide" : ""}"${st.media.ratio ? ` style="aspect-ratio:${st.media.ratio};${st.media.ratio === "1/1" ? "width:320px" : ""}"` : ""}>${media(st.media, "media for step " + (i + 1))}</div>` : ""}
-      ${st.gallery ? `<div class="gallery g${st.gallery.length}">${st.gallery.map(g => `<figure><a href="${esc(g.src)}" target="_blank" rel="noopener"><img src="${esc(g.src)}" alt="" loading="lazy"${g.fit ? ` style="object-fit:${g.fit}"` : ""}></a><figcaption>${esc(g.cap || "")}</figcaption></figure>`).join("")}</div>` : ""}
+      ${st.gallery ? `<div class="gallery ${st.scroll ? "gscroll" : "g" + st.gallery.length}">${st.gallery.map(g => `<figure><a href="${esc(g.src)}" target="_blank" rel="noopener"><img src="${esc(g.thumb || g.src)}" alt="" loading="lazy"${g.fit ? ` style="object-fit:${g.fit}"` : ""}></a><figcaption>${esc(g.cap || "")}</figcaption></figure>`).join("")}</div>` : ""}
       ${st.prompt ? `
       <div class="pcard" data-i="${i}">
         <div class="pcard-h"><div><b>${esc(st.prompt.tool)}</b> <span>· ${esc(st.prompt.name)}</span></div><button class="copy">Copy prompt</button></div>
